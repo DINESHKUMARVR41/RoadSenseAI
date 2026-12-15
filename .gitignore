@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+node_modules/
+dist/
+.env
+*.db
+data/
+models/*.pt
+models/*.onnx
+datasets/raw/
+*.mp4
+*.avi
+*.mov
+*.mkv

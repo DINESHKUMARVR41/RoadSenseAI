@@ -1,0 +1,74 @@
+[
+  {
+    "id": "idd",
+    "name": "India Driving Dataset (IDD)",
+    "url": "https://indiadrivingdata.org/",
+    "size": "IDD Detection: 10,000 images; IDD Segmentation: 6,993 images; larger IDD-117K: 72 GB",
+    "purpose": "Indian mixed-traffic road scenes; best contextual dataset for Indian road-user appearance.",
+    "classes": "Detection and segmentation classes; inspect current portal annotation schema.",
+    "licence": "Registration and dataset-specific terms; treat as research/non-commercial until signed terms are reviewed.",
+    "registration": "Required",
+    "status": "manual_access_required",
+    "notes": "Do not redistribute. Download only a small authorised subset after login and licence acceptance."
+  },
+  {
+    "id": "coco",
+    "name": "MS COCO 2017",
+    "url": "https://cocodataset.org/",
+    "size": "2017 train images about 18 GB; annotations are much smaller.",
+    "purpose": "General person, bicycle, motorcycle, car, bus and truck detection.",
+    "classes": "80 object categories; instances JSON annotations.",
+    "licence": "Annotations CC BY 4.0; images remain subject to original Flickr/image copyright and terms.",
+    "registration": "No account generally required for public files",
+    "status": "not_downloaded",
+    "notes": "Use only for local model evaluation/training after image rights review; do not mirror images in this repository."
+  },
+  {
+    "id": "bdd100k",
+    "name": "BDD100K",
+    "url": "https://www.vis.xyz/bdd100k/",
+    "size": "100K videos about 1.8 TB; 100K images package about 5.3 GB.",
+    "purpose": "Driving video, object detection, lane and drivable-area context.",
+    "classes": "10 detection categories and multi-task labels; JSON annotations.",
+    "licence": "Dataset-specific UC Regents terms; educational/research/non-profit use; commercial rights restricted to BDD members/affiliates per published terms.",
+    "registration": "Portal access; accept licence",
+    "status": "not_downloaded",
+    "notes": "Do not download full video corpus. Prefer a small approved image subset."
+  },
+  {
+    "id": "visdrone",
+    "name": "VisDrone2019",
+    "url": "https://github.com/VisDrone/VisDrone-Dataset",
+    "size": "DET train 1.44 GB, val 0.07 GB, test-dev 0.28 GB; VID train 7.53 GB.",
+    "purpose": "Dense pedestrian/vehicle detection and multi-object tracking; aerial domain differs from fixed CCTV.",
+    "classes": "Pedestrian, people, bicycle, car, van, truck, tricycle, awning-tricycle, bus, motor.",
+    "licence": "Original repository does not prominently state a machine-readable licence; secondary distribution documents CC BY-NC-SA 3.0. Confirm with authors before any reuse/redistribution.",
+    "registration": "Google Drive/Baidu access; may require account",
+    "status": "not_downloaded",
+    "notes": "Do not bundle or use commercially until rights are confirmed. Not a default runtime dependency."
+  },
+  {
+    "id": "rdd2022",
+    "name": "RDD2022 \u2014 India subset",
+    "url": "https://github.com/sekilab/RoadDamageDetector",
+    "size": "India ZIP about 502.3 MB (train and test).",
+    "purpose": "Supplementary road-surface damage; not a pedestrian conflict dataset.",
+    "classes": "D00 longitudinal crack, D10 transverse crack, D20 alligator crack, D40 pothole; Pascal VOC XML for train.",
+    "licence": "Review challenge/data terms from original authors before redistribution or commercial use; repository README does not by itself grant image rights.",
+    "registration": "Direct download link published by authors",
+    "status": "not_downloaded",
+    "notes": "Optional; avoid automatic download until licence is confirmed."
+  },
+  {
+    "id": "idd_crs",
+    "name": "IDD-CRS critical road scenarios",
+    "url": "https://indiadrivingdata.org/",
+    "size": "Check official dataset page and paper for current package size.",
+    "purpose": "Potential Indian critical-road-scenario video data for future conflict validation.",
+    "classes": "Scenario annotations as specified by the official release.",
+    "licence": "Must review dataset-specific agreement.",
+    "registration": "Portal account required",
+    "status": "research_candidate",
+    "notes": "Newer research dataset; do not assume open redistribution."
+  }
+]
