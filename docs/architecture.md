@@ -14,3 +14,8 @@ The browser uploads a video to FastAPI. The backend validates the extension and 
 ## Current implementation gaps
 
 The frontend heatmap renders image-plane density maps from actual track centroids and candidate-event boxes; it is not a georeferenced road map. Calibration uses a basic homography fit but lacks robust outlier rejection and independent surveyed validation. The background task is in-process and is not durable across process crashes. The event rule is a simple same-frame threshold and should be validated against human labels before field use. Authentication, role-based access, privacy masking and secure multi-user deployment are not implemented.
+
+
+## Live camera prototype
+
+The API can open an authorised RTSP/RTSPS stream or a local webcam index in an in-process worker thread. Frames are analysed at a throttled interval, annotated with YOLO detections and IoU track IDs, and exposed as an MJPEG preview. Session status, counters, latest detections and recent pixel-proximity candidates are polled by the React dashboard. Sessions are ephemeral and are not durable across API restarts. This path requires the optional YOLO package and weights for semantic detections.

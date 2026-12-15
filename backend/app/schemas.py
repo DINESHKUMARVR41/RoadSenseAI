@@ -9,3 +9,4 @@ class CompareIn(BaseModel):
 class BudgetIn(BaseModel):
  budget: float = Field(ge=0)
  costs: Optional[dict[str,float]] = None
+ weights: Optional[dict[str,float]] = None

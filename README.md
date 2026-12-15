@@ -56,6 +56,10 @@ Place `yolo11n.pt` in `models/` or allow Ultralytics to fetch it on first use. T
 ## API endpoints
 
 - `GET /api/health`
+- `POST /api/live/start?source=rtsp://...` — start an authorised RTSP/RTSPS camera or local webcam index (`0`)
+- `GET /api/live/sessions`, `GET /api/live/{session_id}` — live session status and counters
+- `GET /api/live/{session_id}/stream` — annotated MJPEG preview
+- `POST /api/live/{session_id}/stop` — stop monitoring
 - `POST /api/upload`
 - `GET /api/videos`
 - `GET /api/video/{video_id}` (preview/stream)
@@ -73,6 +77,24 @@ Place `yolo11n.pt` in `models/` or allow Ultralytics to fetch it on first use. T
 - `GET /api/datasets`
 - `GET /api/models`
 - `GET /api/interventions`, `PUT /api/interventions/{id}?assumed_cost=...`, `POST /api/prioritize`
+
+
+## Live CCTV monitoring
+
+The dashboard includes a **Live CCTV** page. It can connect to:
+- An authorised RTSP/RTSPS IP-camera stream, entered as its full stream URL.
+- A webcam attached to the computer, using camera index `0` (or another local index).
+
+Start the backend, open **Live CCTV**, enter the stream source and choose **Connect camera**. The page displays an annotated MJPEG feed, frame/detection counters, recent detections and same-frame pixel-proximity candidates. Choose **Stop monitoring** to end the session.
+
+Important operational limits:
+- The camera must be reachable from the computer running the FastAPI backend. A camera's web-admin URL is not necessarily its RTSP stream URL; obtain the correct stream path and authorised credentials from the camera administrator.
+- Live sessions are in-memory and stop when the API process restarts. This is a prototype, not a hardened always-on service.
+- The optional YOLO11n package and weights must be installed for semantic detection. Without them, the video feed can connect but object detections remain unavailable.
+- The current CPU pipeline performs inference on a throttled subset of frames. It is not guaranteed to process every camera frame or meet real-time service-level requirements.
+- Same-frame proximity is only a candidate event in image pixels. It is not a confirmed near-miss, physical distance, TTC/PET, speed or crash prediction.
+- Do not expose RTSP URLs publicly. Camera credentials are submitted to the local API to open the stream; use only on a trusted local network, and avoid sharing logs or screenshots containing credentials.
+- Obtain written permission, follow applicable privacy/data-protection requirements, and secure the host/network before any field deployment.
 
 ## Data and licensing
 
@@ -140,3 +162,25 @@ data/          generated at runtime; ignored by git
 ## Licence
 
 The RoadSense AI project code is offered under AGPL-3.0 in this prototype distribution. Third-party models and datasets retain their own terms. See `LICENSE`.
+
+
+## Additional implementation: persistent risk screening and officer alerts
+
+- Uploads can be assigned to a site using `site_id` as a multipart form field. A default site is created automatically; create distinct site records for separate camera locations.
+- Repeated observations for the same tracked pair and normalized camera zone are grouped into time-separated candidate episodes (5-second grouping gap).
+- `GET /api/risk-intelligence` aggregates candidate episodes by site and 10×10 normalized image-plane zone.
+- `POST /api/officer-alerts/evaluate` applies configurable thresholds (default 3 episodes, 2 distinct analyses, minimum confidence 0.35).
+- `GET /api/officer-alerts` and `PATCH /api/officer-alerts/{id}?status=...` support the local review queue.
+- Budget priority score: weighted 0–100 decision-support score from expected benefit, feasibility, evidence strength and simplicity (5 minus complexity); chosen items are selected greedily by score per assumed cost. The inputs and output are illustrative, not verified engineering or financial outcomes.
+
+## Documentation and scripts
+
+- [INSTALLATION.md](INSTALLATION.md)
+- [USER_GUIDE.md](USER_GUIDE.md)
+- [BUILD_STATUS.md](BUILD_STATUS.md)
+- [DATASET_MANIFEST.md](DATASET_MANIFEST.md)
+- [PRIVACY.md](PRIVACY.md)
+- [ARCHITECTURE.md](ARCHITECTURE.md)
+- [TESTING.md](TESTING.md)
+
+Run `.\scripts\install.ps1` once and `.\start.ps1` to start both local applications.

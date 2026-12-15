@@ -1,0 +1,1 @@
+Place your locally obtained yolo11n.pt weights in this folder. Model weights are intentionally not bundled. Verify and comply with the model licence before deployment.\n

@@ -58,30 +58,51 @@ def video_metadata(path):
  cap.release(); return result
 
 def process_video(path, model_path, sample_seconds=1.0):
- cap=cv2.VideoCapture(str(path)); detector=Detector(model_path); tracker=IoUTracker(); records=[]; tracks={}; frame_index=0
- fps=cap.get(cv2.CAP_PROP_FPS) or 25; interval=max(1,int(fps*sample_seconds))
- if detector.model is None:
-  cap.release(); return {'detector':detector.name,'error':getattr(detector,'error','Model weights unavailable'),'detections':[],'tracks':[],'events':[],'processed_frames':0}
- while True:
-  ok,frame=cap.read()
-  if not ok: break
-  if frame_index%interval==0:
-   ts=frame_index/fps; dets=tracker.update(detector.detect(frame),ts)
-   for d in dets:
-    x1,y1,x2,y2=d['bbox']; records.append({'frame_time':ts,**d})
-    t=tracks.setdefault(d['track_id'],{'track_id':d['track_id'],'class_name':d['class_name'],'first_seen':ts,'last_seen':ts,'points':[]})
-    t['last_seen']=ts; t['points'].append([ts,(x1+x2)/2,(y1+y2)/2])
-  frame_index+=1
- cap.release()
- events=[]
- for i,a in enumerate(records):
-  for b in records[i+1:]:
-   if b['frame_time']-a['frame_time']>0.001: break
-   if a['track_id']==b['track_id']: continue
-   if {a['class_name'],b['class_name']} & {'pedestrian','motorcycle','bicycle','car'}:
-    ax=(a['bbox'][0]+a['bbox'][2])/2; ay=(a['bbox'][1]+a['bbox'][3])/2
-    bx=(b['bbox'][0]+b['bbox'][2])/2; by=(b['bbox'][1]+b['bbox'][3])/2
-    dist=float(np.hypot(ax-bx,ay-by))
-    if dist<90 and ('pedestrian' in (a['class_name'],b['class_name']) or 'motorcycle' in (a['class_name'],b['class_name'])):
-     events.append({'timestamp':a['frame_time'],'class_a':a['class_name'],'class_b':b['class_name'],'track_a':a['track_id'],'track_b':b['track_id'],'proximity_px':dist,'confidence':min(a['confidence'],b['confidence']),'evidence':{'bbox_a':a['bbox'],'bbox_b':b['bbox'],'rule':'same sampled frame; centroid distance < 90 px'}})
- return {'detector':detector.name,'error':None,'detections':records,'tracks':list(tracks.values()),'events':events,'processed_frames':frame_index//interval}
+    cap=cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        cap.release()
+        raise ValueError('Could not open video for analysis.')
+    detector=Detector(model_path); tracker=IoUTracker(); records=[]; tracks={}; frame_index=0
+    fps=cap.get(cv2.CAP_PROP_FPS) or 25
+    interval=max(1,int(fps*sample_seconds))
+    if detector.model is None:
+        cap.release()
+        return {'detector':detector.name,'error':getattr(detector,'error','Model weights unavailable'),
+                'detections':[],'tracks':[],'events':[],'processed_frames':0}
+    events=[]
+    try:
+        while True:
+            ok,frame=cap.read()
+            if not ok: break
+            if frame_index%interval==0:
+                ts=frame_index/fps
+                dets=tracker.update(detector.detect(frame),ts)
+                frame_records=[]
+                for d in dets:
+                    x1,y1,x2,y2=d['bbox']
+                    rec={'frame_time':ts,**d}; records.append(rec); frame_records.append(rec)
+                    track=tracks.setdefault(d['track_id'],{'track_id':d['track_id'],'class_name':d['class_name'],
+                        'first_seen':ts,'last_seen':ts,'points':[]})
+                    track['last_seen']=ts
+                    track['points'].append([ts,(x1+x2)/2,(y1+y2)/2])
+                # Only compare detections from this sampled frame.
+                for i,a in enumerate(frame_records):
+                    for b in frame_records[i+1:]:
+                        if a['track_id']==b['track_id']: continue
+                        classes={a['class_name'],b['class_name']}
+                        relevant=('pedestrian' in classes or 'motorcycle' in classes)
+                        if not relevant: continue
+                        ax=(a['bbox'][0]+a['bbox'][2])/2; ay=(a['bbox'][1]+a['bbox'][3])/2
+                        bx=(b['bbox'][0]+b['bbox'][2])/2; by=(b['bbox'][1]+b['bbox'][3])/2
+                        dist=float(np.hypot(ax-bx,ay-by))
+                        if dist<90:
+                            events.append({'timestamp':ts,'class_a':a['class_name'],'class_b':b['class_name'],
+                                'track_a':a['track_id'],'track_b':b['track_id'],'proximity_px':dist,
+                                'confidence':min(a['confidence'],b['confidence']),
+                                'evidence':{'bbox_a':a['bbox'],'bbox_b':b['bbox'],
+                                    'rule':'same sampled frame; centroid distance < 90 px'}})
+            frame_index+=1
+    finally:
+        cap.release()
+    return {'detector':detector.name,'error':None,'detections':records,'tracks':list(tracks.values()),
+            'events':events,'processed_frames':frame_index//interval}

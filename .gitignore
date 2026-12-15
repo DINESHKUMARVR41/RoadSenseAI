@@ -14,3 +14,9 @@ datasets/raw/
 *.avi
 *.mov
 *.mkv
+
+!data/
+!data/uploads/
+!data/outputs/
+!data/uploads/.gitkeep
+!data/outputs/.gitkeep
